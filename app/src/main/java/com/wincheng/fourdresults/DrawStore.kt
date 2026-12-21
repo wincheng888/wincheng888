@@ -40,6 +40,11 @@ class DrawStore(context: Context) {
         .put("consolation", JSONArray(draw.consolation))
         .put("sourceNote", draw.sourceNote)
         .put("verified", draw.verified)
+        .put("jackpots", JSONArray().also { array ->
+            draw.jackpots.forEach { line ->
+                array.put(JSONObject().put("label", line.label).put("amount", line.amount))
+            }
+        })
 
     private fun fromJson(obj: JSONObject): Draw = Draw(
         operator = obj.getString("operator"),
@@ -53,6 +58,14 @@ class DrawStore(context: Context) {
         consolation = obj.getJSONArray("consolation").toStringList(),
         sourceNote = obj.optString("sourceNote"),
         verified = obj.optBoolean("verified", true),
+        jackpots = obj.optJSONArray("jackpots")?.let { array ->
+            buildList {
+                for (i in 0 until array.length()) {
+                    val line = array.getJSONObject(i)
+                    add(JackpotLine(line.optString("label"), line.optString("amount")))
+                }
+            }
+        } ?: emptyList(),
     )
 }
 
